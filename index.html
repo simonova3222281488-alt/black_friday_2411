@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Лига Роботов — Охота за абонементами</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-main: #050608;
+      --bg-card: #11131b;
+      --bg-card-soft: #151826;
+      --accent: #ffd54a;
+      --accent-soft: rgba(255, 213, 74, 0.18);
+      --text-main: #f5f5f5;
+      --text-muted: #9ea3b5;
+      --border-subtle: #262938;
+      --danger: #ff5252;
+      --success: #4caf50;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.6);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top left, #272a3d 0, #050608 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 32px 20px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1180px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 30%, #ffe082, #ffb300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #2b1b00;
+      box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+    }
+
+    .brand-text-main {
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-text-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tagline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(17, 19, 27, 0.85);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill--accent {
+      background: var(--accent-soft);
+      border-color: rgba(255, 214, 93, 0.7);
+      color: #ffe082;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #66bb6a;
+      box-shadow: 0 0 0 6px rgba(102, 187, 106, 0.18);
+    }
+
+    .pill-fire {
+      font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.7fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(10, 12, 18, 0.96);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 20px 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .card-title-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-card-soft);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      min-width: 130px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .stat-extra {
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .table-wrapper {
+      margin-top: 6px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at top left, #202338 0, #0b0d14 55%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    th,
+    td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    th {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+      transform: translateY(-1px);
+    }
+
+    .row-leader {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 215, 64, 0.15),
+        rgba(10, 10, 10, 0)
+      );
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+    }
+
+    .badge--level {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge--bonus {
+      border-color: rgba(255, 214, 93, 0.7);
+      background: rgba(255, 214, 93, 0.06);
+      color: #ffe082;
+    }
+
+    .badge--zero {
+      border-color: rgba(255, 82, 82, 0.7);
+      color: #ff8a80;
+      background: rgba(255, 82, 82, 0.06);
+    }
+
+    .badge-crown {
+      font-size: 13px;
+    }
+
+    .editable {
+      cursor: text;
+      border-radius: 8px;
+      transition: background 0.15s ease-out, box-shadow 0.15s ease-out;
+    }
+
+    .editable:focus {
+      outline: none;
+      background: rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .rules-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin: 8px 0 4px;
+      font-size: 13px;
+    }
+
+    .rules-list li {
+      display: flex;
+      gap: 7px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .rules-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .rules-accent {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.18),
+        transparent
+      );
+      margin: 10px 0 12px;
+      opacity: 0.6;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .levels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .level-item {
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: rgba(10, 12, 18, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .level-name {
+      font-weight: 500;
+    }
+
+    .level-range {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .level-bonus {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .challenges {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .challenge-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(9, 11, 18, 0.9);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .challenge-day {
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .challenge-text {
+      font-size: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .legend-color {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .legend-color--leader {
+      background: #ffd54a;
+    }
+
+    .legend-color--combo {
+      background: #81c784;
+    }
+
+    .legend-color--zero {
+      background: #ff8a80;
+    }
+
+    .combo-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .combo-note strong {
+      color: #c5e1a5;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note span {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <div class="brand">
+        <div class="brand-logo">LR</div>
+        <div>
+          <div class="brand-text-main">Лига Роботов</div>
+          <div class="brand-text-sub">Конкурс для менеджеров по продажам</div>
+        </div>
+      </div>
+
+      <div class="tagline">
+        <div class="pill pill--accent">
+          <span class="pill-fire">🔥</span>
+          Охота за абонементами
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Фокус: только новые абонементы
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Левая колонка — таблица участников -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="card-title-icon">🏆</span>
+              Таблица участников
+            </div>
+            <div class="card-subtitle">
+              Период конкурса: <strong>24–30 ноября</strong>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="card-subtitle">Продажи команды за неделю</div>
+            <div class="stat-value" id="total-sales">16</div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">Лидер недели</div>
+            <div class="stat-value" id="leader-name">Гладких Дарья</div>
+            <div class="stat-extra" id="leader-sales">8 продаж за неделю</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Цель команды</div>
+            <div class="stat-value">Максимум абонементов</div>
+            <div class="stat-extra">Бонусы по личным результатам</div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="participants-table">
+            <thead>
+              <tr>
+                <th style="width:38%;">ФИО</th>
+                <th style="width:14%;">Продажи</th>
+                <th style="width:24%;">Уровень</th>
+                <th style="width:14%;">Бонус</th>
+                <th style="width:10%;">Лидер дня</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-name="Григорьев Илья Сергеевич">
+                <td>Григорьев Илья Сергеевич</td>
+                <td class="editable" contenteditable="true" data-field="sales">5</td>
+                <td data-field="level"></td>
+                <td data-field="bonus"></td>
+                <td data-field="leader-flag"></td>
+              </tr>
+              <tr data-name="Шорохова Дарья Андреевна">
+                <td>Шорохова Дарья Андреевна</td>
+                <td class="editable" contenteditable="true" data-field="sales">2</td>
+                <td data-field="level"></td>
+                <td data-field="bonus"></td>
+                <td data-field="leader-flag"></td>
+              </tr>
+              <tr data-name="Гладких Дарья Алексеевна">
+                <td>Гладких Дарья Алексеевна</td>
+                <td class="editable" contenteditable="true" data-field="sales">8</td>
+                <td data-field="level"></td>
+                <td data-field="bonus"></td>
+                <td data-field="leader-flag"></td>
+              </tr>
+              <tr data-name="Кривчук Софья Витальевна">
+                <td>Кривчук Софья Витальевна</td>
+                <td class="editable" contenteditable="true" data-field="sales">0</td>
+                <td data-field="level"></td>
+                <td data-field="bonus"></td>
+                <td data-field="leader-flag"></td>
+              </tr>
+              <tr data-name="Губарева Виктория Андреевна">
+                <td>Губарева Виктория Андреевна</td>
+                <td class="editable" contenteditable="true" data-field="sales">1</td>
+                <td data-field="level"></td>
+                <td data-field="bonus"></td>
+                <td data-field="leader-flag"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-color legend-color--leader"></span>
+            лидер недели
+          </div>
+          <div class="legend-item">
+            <span class="legend-color legend-color--combo"></span>
+            статус «Комбо» (3+ продажи за день)
+          </div>
+          <div class="legend-item">
+            <span class="legend-color legend-color--zero"></span>
+            0 продаж — без денежного приза
+          </div>
+        </div>
+      </section>
+
+      <!-- Правая колонка — условия, уровни, челленджи -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="card-title-icon">📋</span>
+              Условия конкурса
+            </div>
+            <div class="card-subtitle">
+              «Охота за абонементами» — фокус на новых продажах с 24 по 30 ноября
+            </div>
+          </div>
+        </div>
+
+        <ul class="rules-list">
+          <li>
+            <span class="rules-dot"></span>
+            <span>В конкурсе участвуют все МОПы, оформляющие абонементы.</span>
+          </li>
+          <li>
+            <span class="rules-dot"></span>
+            <span>Считаются только <span class="rules-accent">новые абонементы</span>, оформленные
+              в период конкурса.</span>
+          </li>
+          <li>
+            <span class="rules-dot"></span>
+            <span>Победителей может быть несколько — каждый, кто попадает в диапазон, получает свой бонус.</span>
+          </li>
+          <li>
+            <span class="rules-dot"></span>
+            <span>Итоги подводятся после закрытия недели, выплата бонусов идёт по
+              фактическим продажам.</span>
+          </li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <div class="card-subtitle" style="margin-bottom:6px;">
+          Уровни и бонусы
+        </div>
+        <div class="levels-grid">
+          <div class="level-item">
+            <div>
+              <div class="level-name">Топ-игрок</div>
+              <div class="level-range">13+ продаж</div>
+            </div>
+            <div class="level-bonus">10 000 ₽</div>
+          </div>
+          <div class="level-item">
+            <div>
+              <div class="level-name">Мастер</div>
+              <div class="level-range">10–12 продаж</div>
+            </div>
+            <div class="level-bonus">8 000 ₽</div>
+          </div>
+          <div class="level-item">
+            <div>
+              <div class="level-name">Профи</div>
+              <div class="level-range">8–9 продаж</div>
+            </div>
+            <div class="level-bonus">3 000 ₽</div>
+          </div>
+          <div class="level-item">
+            <div>
+              <div class="level-name">Новичок</div>
+              <div class="level-range">0–7 продаж</div>
+            </div>
+            <div class="level-bonus">без денежного приза</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="card-subtitle" style="margin-bottom:6px;">
+          Дневные мини-челленджи (24–30 ноября)
+        </div>
+
+        <div class="challenges">
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Понедельник</div>
+              <div class="challenge-text">«0 сделок с просрочками» — к концу дня в CRM нет сделок с просроченными задачами.</div>
+            </div>
+          </div>
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Вторник</div>
+              <div class="challenge-text">«Быстрый старт» — максимум новых лидов взято в работу, в каждой сделке стоит ближайшая задача.</div>
+            </div>
+          </div>
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Среда</div>
+              <div class="challenge-text">«Дожим пробных» — фокус на родителях, которые уже были на пробном, цель — перевести в абонементы.</div>
+            </div>
+          </div>
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Четверг</div>
+              <div class="challenge-text">«Конверсия дня» — лучшая конверсия пробное → абонемент (при условии минимум 1 проданного абонемента).</div>
+            </div>
+          </div>
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Пятница</div>
+              <div class="challenge-text">«Финишный спринт» — больше всего проданных абонементов за день.</div>
+            </div>
+          </div>
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Суббота</div>
+              <div class="challenge-text">«Карта лида» — все новые сделки оформлены полностью: контакты, ребёнок, площадка, комментарии по потребности.</div>
+            </div>
+          </div>
+          <div class="challenge-item">
+            <div>
+              <div class="challenge-day">Воскресенье</div>
+              <div class="challenge-text">«Финальный шлиф» — к концу дня CRM подготовлена к понедельнику: нет просрочек, у всех сделок есть задачи.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-subtitle" style="margin-top:4px;">
+          Комбо-удар ⚡
+        </div>
+        <p class="combo-note">
+          Если за день МОП оформляет <strong>3+ абонемента подряд</strong>, он получает статус
+          «Комбо» — фиксируем в статистике и используем при обсуждении результатов недели.
+        </p>
+
+        <div class="footer-note">
+          <span>Задача недели — держим фокус на абонементах и не копим просрочки в CRM.</span>
+          <span>Цифры можно обновлять прямо в таблице — уровни и бонусы пересчитаются автоматически.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Логика пересчёта уровней и бонусов
+    (function () {
+      const table = document.getElementById("participants-table");
+      const totalSalesEl = document.getElementById("total-sales");
+      const leaderNameEl = document.getElementById("leader-name");
+      const leaderSalesEl = document.getElementById("leader-sales");
+
+      function parseSales(value) {
+        const n = parseInt(String(value).replace(/\D/g, ""), 10);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function getLevelAndBonus(sales) {
+        if (sales >= 13) {
+          return { level: "Топ-игрок", bonus: "10 000 ₽", key: "top" };
+        }
+        if (sales >= 10) {
+          return { level: "Мастер", bonus: "8 000 ₽", key: "master" };
+        }
+        if (sales >= 8) {
+          return { level: "Профи", bonus: "3 000 ₽", key: "pro" };
+        }
+        return { level: "Новичок", bonus: "—", key: "newbie" };
+      }
+
+      function recalc() {
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+        let total = 0;
+        let maxSales = -1;
+        let leaderRow = null;
+
+        rows.forEach((row) => {
+          row.classList.remove("row-leader");
+          const salesCell = row.querySelector('[data-field="sales"]');
+          const levelCell = row.querySelector('[data-field="level"]');
+          const bonusCell = row.querySelector('[data-field="bonus"]');
+          const leaderFlagCell = row.querySelector('[data-field="leader-flag"]');
+
+          const sales = parseSales(salesCell.textContent);
+          salesCell.textContent = sales; // нормализуем
+          total += sales;
+
+          const { level, bonus } = getLevelAndBonus(sales);
+
+          // Уровень
+          levelCell.innerHTML = "";
+          const levelBadge = document.createElement("span");
+          levelBadge.className = "badge badge--level";
+          levelBadge.textContent = level;
+          levelCell.appendChild(levelBadge);
+
+          // Бонус
+          bonusCell.innerHTML = "";
+          const bonusBadge = document.createElement("span");
+          bonusBadge.className =
+            "badge " + (bonus === "—" ? "badge--zero" : "badge--bonus");
+          bonusBadge.textContent = bonus;
+          bonusCell.appendChild(bonusBadge);
+
+          // Лидер
+          leaderFlagCell.textContent = "";
+
+          if (sales > maxSales) {
+            maxSales = sales;
+            leaderRow = row;
+          }
+        });
+
+        if (leaderRow) {
+          const name = leaderRow.getAttribute("data-name") || "";
+          leaderRow.classList.add("row-leader");
+
+          const leaderFlagCell = leaderRow.querySelector(
+            '[data-field="leader-flag"]'
+          );
+          leaderFlagCell.innerHTML =
+            '<span class="badge badge--bonus"><span class="badge-crown">👑</span>лидер</span>';
+
+          leaderNameEl.textContent = name.replace(/^(.*?)(?:\s[А-ЯЁ].*)?$/, "$1");
+          leaderSalesEl.textContent = maxSales + " продаж за неделю";
+        }
+
+        totalSalesEl.textContent = total;
+      }
+
+      // Обработчики изменения
+      table.addEventListener("input", (event) => {
+        const cell = event.target;
+        if (cell.matches(".editable")) {
+          recalc();
+        }
+      });
+
+      // Первый расчёт при загрузке
+      recalc();
+    })();
+  </script>
+</body>
+</html>
